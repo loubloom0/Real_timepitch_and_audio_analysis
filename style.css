@@ -1,0 +1,788 @@
+/*
+  ╔══════════════════════════════════════════════════════════╗
+  ║              RAGA ALANKAR TRAINER — style.css            ║
+  ║                                                          ║
+  ║  Purpose: All visual styling for the app.               ║
+  ║  Organized into sections:                               ║
+  ║    1. CSS variables / design tokens                     ║
+  ║    2. Base / reset                                      ║
+  ║    3. Layout (app shell, header, panels)                ║
+  ║    4. Scale Engine UI (tonic buttons, octave seg)       ║
+  ║    5. Tuner Engine UI (mic button, freq display, bar)   ║
+  ║    6. Alankar Engine UI (buttons, note chips, states)   ║
+  ║    7. Score panel                                       ║
+  ║    8. Animations                                        ║
+  ║    9. Responsive overrides                              ║
+  ╚══════════════════════════════════════════════════════════╝
+*/
+
+/* ─── 1. DESIGN TOKENS ─────────────────────────────────── */
+:root {
+  --bg:          #0a0a0f;
+  --surface:     #12121a;
+  --surface2:    #1a1a26;
+  --border:      #2a2a40;
+  --gold:        #c9a84c;
+  --gold-light:  #e8c97a;
+  --gold-dim:    #7a6530;
+  --saffron:     #e07b39;
+  --red:         #c44;
+  --green:       #4a9;
+  --orange:      #e07b39;
+  --text:        #e8e0d0;
+  --text-dim:    #7a7060;
+  --text-muted:  #3a3830;
+  --note-red:    #8b2020;
+  --note-green:  #1a5c3a;
+  --note-orange: #7a3a10;
+}
+
+/* ─── 2. BASE / RESET ──────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background:   var(--bg);
+  color:        var(--text);
+  font-family:  'Crimson Pro', Georgia, serif;
+  min-height:   100vh;
+  overflow-x:   hidden;
+}
+
+/* Ambient gold/saffron glow in background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 20% 80%,  rgba(224,123,57,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── 3. LAYOUT ─────────────────────────────────────────── */
+
+/* Centered column container */
+.app {
+  position: relative;
+  z-index:  1;
+  max-width: 900px;
+  margin:   0 auto;
+  padding:  2rem 1.5rem 4rem;
+}
+
+/* Page header with Om symbol and title */
+header {
+  text-align:    center;
+  padding:       2rem 0 2.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+
+.title-om {
+  font-family:    serif;
+  font-size:      2rem;
+  color:          var(--gold-dim);
+  letter-spacing: 0.3em;
+  margin-bottom:  0.5rem;
+  opacity:        0.6;
+}
+
+h1 {
+  font-family:    'Cinzel', serif;
+  font-size:      clamp(1.6rem, 4vw, 2.8rem);
+  font-weight:    900;
+  color:          var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height:    1.1;
+}
+
+.subtitle {
+  font-size:      1rem;
+  color:          var(--text-dim);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-top:     0.5rem;
+  font-weight:    300;
+}
+
+/* Card-style container used for each engine's UI section */
+.panel {
+  background:    var(--surface);
+  border:        1px solid var(--border);
+  border-radius: 2px;
+  padding:       1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Gold section label at the top of each panel */
+.panel-title {
+  font-family:    'Cinzel', serif;
+  font-size:      0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color:          var(--gold-dim);
+  margin-bottom:  1rem;
+  padding-bottom: 0.6rem;
+  border-bottom:  1px solid var(--border);
+}
+
+/* Horizontal row used for control groups */
+.controls-row {
+  display:     flex;
+  gap:         1rem;
+  flex-wrap:   wrap;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+/* Small uppercase label before a control group */
+label.ctrl-label,
+span.ctrl-label {
+  font-size:      0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color:          var(--text-dim);
+  margin-right:   0.4rem;
+}
+
+/* Ornamental divider at page bottom */
+.divider {
+  text-align:     center;
+  margin:         0.5rem 0;
+  color:          var(--gold-dim);
+  font-size:      0.7rem;
+  letter-spacing: 0.5em;
+  opacity:        0.4;
+}
+
+/* ─── 4. SCALE ENGINE UI ───────────────────────────────── */
+
+/* Grid of 12 tonic note buttons (C, C#, D … B) */
+.tonic-grid {
+  display:       flex;
+  flex-wrap:     wrap;
+  gap:           0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tonic-btn {
+  background:     var(--surface2);
+  border:         1px solid var(--border);
+  color:          var(--text-dim);
+  font-family:    'Cinzel', serif;
+  font-size:      0.8rem;
+  padding:        0.4rem 0.75rem;
+  cursor:         pointer;
+  transition:     all 0.15s;
+  letter-spacing: 0.05em;
+}
+.tonic-btn:hover  { border-color: var(--gold-dim); color: var(--text); }
+.tonic-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light); }
+
+/* Segmented button control (used for octave, difficulty, mode) */
+.seg-control {
+  display: flex;
+  gap:     0;
+  border:  1px solid var(--border);
+}
+
+.seg-btn {
+  background:     var(--surface2);
+  border:         none;
+  border-right:   1px solid var(--border);
+  color:          var(--text-dim);
+  font-family:    'Cinzel', serif;
+  font-size:      0.7rem;
+  letter-spacing: 0.1em;
+  padding:        0.35rem 0.8rem;
+  cursor:         pointer;
+  transition:     all 0.15s;
+}
+.seg-btn:last-child          { border-right: none; }
+.seg-btn.active              { background: var(--gold-dim); color: var(--gold-light); }
+.seg-btn:hover:not(.active)  { color: var(--text); }
+
+/* ─── 5. TUNER ENGINE UI ───────────────────────────────── */
+
+/* Row containing mic button, frequency readout, note name, cents bar */
+.tuner-row {
+  display:     flex;
+  align-items: center;
+  gap:         1.5rem;
+  flex-wrap:   wrap;
+}
+
+/* Mic start/stop toggle button */
+#mic-btn {
+  background:     transparent;
+  border:         1px solid var(--gold-dim);
+  color:          var(--gold);
+  font-family:    'Cinzel', serif;
+  font-size:      0.7rem;
+  letter-spacing: 0.15em;
+  padding:        0.5rem 1.2rem;
+  cursor:         pointer;
+  transition:     all 0.2s;
+}
+#mic-btn:hover  { background: rgba(201,168,76,0.1); }
+#mic-btn.active { background: rgba(201,168,76,0.15); border-color: var(--gold); }
+
+/* Live Hz readout */
+.freq-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:   1.4rem;
+  font-weight: 300;
+  color:       var(--gold-light);
+  min-width:   120px;
+}
+
+/* Detected note name (e.g. G3) */
+.note-display {
+  font-family: 'Cinzel', serif;
+  font-size:   1.1rem;
+  color:       var(--saffron);
+  min-width:   60px;
+}
+
+/* Cents deviation bar — needle slides left/right from center */
+.cents-bar-wrap  { flex: 1; min-width: 140px; }
+
+.cents-bar-track {
+  height:        4px;
+  background:    var(--surface2);
+  border:        1px solid var(--border);
+  position:      relative;
+  border-radius: 2px;
+  overflow:      visible;
+}
+
+/* Needle marker that moves along the track */
+.cents-bar-fill {
+  position:       absolute;
+  top:            -2px;
+  height:         8px;
+  width:          4px;
+  background:     var(--gold);
+  border-radius:  2px;
+  left:           50%;
+  transform:      translateX(-50%);
+  transition:     left 0.1s;
+}
+
+/* Center tick mark = perfectly in tune */
+.cents-bar-center {
+  position:  absolute;
+  top:       -4px;
+  left:      50%;
+  width:     1px;
+  height:    12px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+
+/* ─── 6. ALANKAR ENGINE UI ─────────────────────────────── */
+
+/* Row holding Generate / Next / Repeat buttons */
+.alankar-controls {
+  display:       flex;
+  gap:           0.75rem;
+  flex-wrap:     wrap;
+  margin-bottom: 1.2rem;
+}
+
+/* Filled gold button (primary action) */
+.btn-primary {
+  background:     var(--gold-dim);
+  border:         1px solid var(--gold);
+  color:          var(--gold-light);
+  font-family:    'Cinzel', serif;
+  font-size:      0.7rem;
+  letter-spacing: 0.15em;
+  padding:        0.5rem 1.4rem;
+  cursor:         pointer;
+  transition:     all 0.2s;
+  text-transform: uppercase;
+}
+.btn-primary:hover    { background: rgba(201,168,76,0.4); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Outline ghost button (secondary action) */
+.btn-ghost {
+  background:     transparent;
+  border:         1px solid var(--border);
+  color:          var(--text-dim);
+  font-family:    'Cinzel', serif;
+  font-size:      0.7rem;
+  letter-spacing: 0.15em;
+  padding:        0.5rem 1.2rem;
+  cursor:         pointer;
+  transition:     all 0.2s;
+  text-transform: uppercase;
+}
+.btn-ghost:hover    { border-color: var(--gold-dim); color: var(--text); }
+.btn-ghost:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Pattern name + note count shown above note chips */
+#pattern-info {
+  font-size:     0.8rem;
+  color:         var(--text-dim);
+  font-style:    italic;
+  margin-bottom: 0.8rem;
+  min-height:    1.2em;
+}
+
+/* Horizontal scrollable row of note chips */
+#note-row {
+  display:    flex;
+  gap:        0.6rem;
+  flex-wrap:  wrap;
+  min-height: 70px;
+  align-items: center;
+  padding:    1rem;
+  background: var(--surface2);
+  border:     1px solid var(--border);
+  border-radius: 2px;
+}
+
+/* Individual sargam note card (Sa, Re, Ga …) */
+.note-chip {
+  position:        relative;
+  display:         flex;
+  flex-direction:  column;
+  align-items:     center;
+  justify-content: center;
+  width:           68px;
+  height:          56px;
+  border:          1px solid var(--border);
+  background:      var(--surface);
+  transition:      all 0.15s;
+  cursor:          default;
+}
+
+.note-chip .sargam {
+  font-family: 'Cinzel', serif;
+  font-size:   1rem;
+  font-weight: 600;
+  color:       var(--text-dim);
+  transition:  color 0.15s;
+}
+
+.note-chip .note-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:   0.6rem;
+  color:       var(--text-muted);
+  transition:  color 0.15s;
+}
+
+/* Note chip colour states set by comparisonEngine.js */
+
+/* Currently active target note — red glow */
+.note-chip.state-target {
+  border-color: var(--red);
+  background:   rgba(204,68,68,0.12);
+  box-shadow:   0 0 12px rgba(204,68,68,0.3);
+}
+.note-chip.state-target .sargam { color: #ff8080; }
+.note-chip.state-target .note-label { color: #ff806060; }
+
+/* Singing within 0–12 cents — green glow */
+.note-chip.state-green {
+  border-color: var(--green);
+  background:   rgba(68,170,100,0.15);
+  box-shadow:   0 0 14px rgba(68,170,100,0.4);
+}
+.note-chip.state-green .sargam { color: #6de0a0; }
+
+/* Singing within 12–20 cents — orange glow */
+.note-chip.state-orange {
+  border-color: var(--orange);
+  background:   rgba(224,123,57,0.12);
+  box-shadow:   0 0 12px rgba(224,123,57,0.3);
+}
+.note-chip.state-orange .sargam { color: #ffaa70; }
+
+/* Note accepted and passed — dim green */
+.note-chip.state-done {
+  border-color: #2a5040;
+  background:   rgba(68,170,100,0.06);
+}
+.note-chip.state-done .sargam { color: #4a8060; }
+
+/* Flash animation on acceptance */
+.note-chip.state-flash { animation: flashGreen 0.4s ease-out; }
+
+/* Stability ring decoration around active chip */
+.stability-ring {
+  position:      absolute;
+  top: -4px; left: -4px; right: -4px; bottom: -4px;
+  border-radius: 2px;
+  border:        2px solid transparent;
+  transition:    border-color 0.1s;
+}
+
+/* Thin bar showing stability accumulation progress */
+#stability-bar {
+  height:        3px;
+  background:    var(--surface2);
+  border:        1px solid var(--border);
+  margin-top:    0.6rem;
+  border-radius: 2px;
+  overflow:      hidden;
+}
+
+#stability-fill {
+  height:        100%;
+  width:         0%;
+  background:    var(--green);
+  transition:    width 0.1s, background 0.1s;
+  border-radius: 2px;
+}
+
+/* One-line status text (cents deviation, grace, listening…) */
+#status-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:   0.7rem;
+  color:       var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-top:  0.75rem;
+  min-height:  1.2em;
+}
+
+/* ─── 7. SCORE PANEL ────────────────────────────────────── */
+
+/* Hidden by default; comparisonEngine adds .visible when done */
+#score-panel          { display: none; }
+#score-panel.visible  { display: block; text-align: center; padding-top: 0.5rem; }
+
+/* Large accuracy percentage number */
+.score-number {
+  font-family: 'Cinzel', serif;
+  font-size:   4rem;
+  font-weight: 900;
+  color:       var(--gold);
+  line-height: 1;
+}
+
+/* Grade label (Exceptional, Proficient, etc.) */
+.score-grade {
+  font-size:      1.1rem;
+  color:          var(--text-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top:     0.5rem;
+}
+
+/* Animated fill bar below the score */
+.score-bar-wrap {
+  margin:    1rem auto;
+  max-width: 300px;
+}
+
+.score-bar-track {
+  height:        6px;
+  background:    var(--surface2);
+  border:        1px solid var(--border);
+  border-radius: 3px;
+  overflow:      hidden;
+}
+
+.score-bar-fill {
+  height:      100%;
+  background:  linear-gradient(90deg, var(--saffron), var(--gold));
+  border-radius: 3px;
+  transition:  width 1s cubic-bezier(.4,0,.2,1);
+}
+
+/* ─── 8. ANIMATIONS ─────────────────────────────────────── */
+
+/* Green flash on note acceptance, then fades to 'done' state */
+@keyframes flashGreen {
+  0%   { background: rgba(68,170,100,0.5); box-shadow: 0 0 30px rgba(68,170,100,0.8); }
+  100% { background: rgba(68,170,100,0.06); box-shadow: none; }
+}
+
+/* ─── 9. RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 600px) {
+  .note-chip          { width: 54px; height: 50px; }
+  .note-chip .sargam  { font-size: 0.85rem; }
+  .freq-display       { font-size: 1.1rem; }
+}
+
+/* ─── 10. PITCH VISUALISATION CANVASES ──────────────────── */
+
+/* Section label above each canvas */
+.viz-label {
+  font-family:    'Cinzel', serif;
+  font-size:      0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color:          var(--gold-dim);
+  margin-top:     1.1rem;
+  margin-bottom:  0.35rem;
+}
+
+/* Label + legend on the same row */
+.viz-label-row {
+  display:     flex;
+  align-items: baseline;
+  gap:         1rem;
+  flex-wrap:   wrap;
+  margin-top:  1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+/* Colour legend dots + text */
+.viz-legend {
+  display:     flex;
+  align-items: center;
+  gap:         0.5rem;
+  font-size:   0.62rem;
+  color:       var(--text-muted);
+  flex-wrap:   wrap;
+}
+.leg-dot {
+  display:       inline-block;
+  width:         7px;
+  height:        7px;
+  border-radius: 50%;
+  margin-right:  2px;
+  vertical-align: middle;
+}
+
+/* Both canvases share this base */
+.viz-canvas {
+  display:       block;
+  width:         100%;
+  border:        1px solid var(--border);
+  border-radius: 2px;
+  background:    var(--surface2);
+}
+
+/* Cents axis labels below the deviation strip */
+.viz-cents-axis {
+  display:         flex;
+  justify-content: space-between;
+  font-family:     'JetBrains Mono', monospace;
+  font-size:       0.58rem;
+  color:           var(--text-muted);
+  margin-top:      0.2rem;
+  padding:         0 2px;
+}
+
+@media (max-width: 600px) {
+  .viz-legend { font-size: 0.55rem; }
+}
+
+/* ─── 11. SONG ENGINE UI ────────────────────────────────── */
+
+/* Scrollable list of song cards */
+.song-list {
+  display:        flex;
+  flex-direction: column;
+  gap:            0.6rem;
+  max-height:     340px;
+  overflow-y:     auto;
+  padding-right:  4px;
+  margin-bottom:  1rem;
+}
+
+.song-list::-webkit-scrollbar       { width: 4px; }
+.song-list::-webkit-scrollbar-track { background: var(--surface2); }
+.song-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Empty state text */
+.song-empty {
+  color:      var(--text-muted);
+  font-style: italic;
+  font-size:  0.85rem;
+}
+
+/* Individual song card */
+.song-card {
+  background:    var(--surface2);
+  border:        1px solid var(--border);
+  border-radius: 2px;
+  padding:       0.8rem 1rem;
+  cursor:        pointer;
+  transition:    all 0.15s;
+}
+.song-card:hover  { border-color: var(--gold-dim); }
+.song-card.active {
+  border-color: var(--gold);
+  background:   rgba(201,168,76,0.08);
+}
+
+.song-card-title {
+  font-family:    'Cinzel', serif;
+  font-size:      0.9rem;
+  color:          var(--text);
+  margin-bottom:  0.35rem;
+}
+.song-card.active .song-card-title { color: var(--gold-light); }
+
+.song-card-meta {
+  display:     flex;
+  gap:         0.5rem;
+  align-items: center;
+  margin-bottom: 0.3rem;
+  flex-wrap:   wrap;
+}
+
+/* Raga / difficulty badge pills */
+.song-badge {
+  font-family:    'JetBrains Mono', monospace;
+  font-size:      0.6rem;
+  letter-spacing: 0.08em;
+  color:          var(--gold-dim);
+  border:         1px solid var(--gold-dim);
+  padding:        1px 6px;
+  border-radius:  2px;
+  text-transform: uppercase;
+}
+.song-badge-diff { color: var(--text-dim); border-color: var(--border); }
+
+.song-note-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:   0.58rem;
+  color:       var(--text-muted);
+}
+
+.song-card-desc {
+  font-size:  0.78rem;
+  color:      var(--text-dim);
+  line-height: 1.4;
+}
+
+/* Row with active song name + Load button */
+.song-active-row {
+  display:     flex;
+  align-items: center;
+  gap:         1rem;
+  flex-wrap:   wrap;
+  margin-bottom: 1rem;
+}
+
+.song-active-info {
+  flex:       1;
+  font-size:  0.82rem;
+  color:      var(--text-dim);
+  font-style: italic;
+}
+
+.song-active-title {
+  font-style: normal;
+  color:      var(--gold-light);
+  font-family: 'Cinzel', serif;
+  font-size:  0.88rem;
+}
+
+.song-tonic-hint {
+  font-size: 0.75rem;
+  color:     var(--text-dim);
+  margin-left: 0.5rem;
+}
+
+/* JSON editor collapsible */
+.song-editor-details {
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+  margin-top:  0.2rem;
+}
+
+.song-editor-summary {
+  font-family:    'Cinzel', serif;
+  font-size:      0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color:          var(--gold-dim);
+  cursor:         pointer;
+  list-style:     none;
+  padding:        0.3rem 0;
+  transition:     color 0.15s;
+}
+.song-editor-summary:hover { color: var(--gold); }
+.song-editor-summary::-webkit-details-marker { display: none; }
+
+.song-editor-body {
+  margin-top: 0.8rem;
+}
+
+.song-editor-hint {
+  font-size:     0.75rem;
+  color:         var(--text-dim);
+  margin-bottom: 0.6rem;
+  line-height:   1.5;
+}
+.song-editor-hint code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:   0.7rem;
+  color:       var(--gold-dim);
+  background:  var(--surface2);
+  padding:     1px 4px;
+  border-radius: 2px;
+}
+.song-link {
+  color:           var(--gold-dim);
+  text-decoration: underline dotted;
+}
+.song-link:hover { color: var(--gold); }
+
+/* JSON textarea */
+.song-json-editor {
+  display:       block;
+  width:         100%;
+  background:    var(--surface2);
+  border:        1px solid var(--border);
+  border-radius: 2px;
+  color:         var(--text);
+  font-family:   'JetBrains Mono', monospace;
+  font-size:     0.7rem;
+  padding:       0.75rem;
+  resize:        vertical;
+  line-height:   1.5;
+  outline:       none;
+  transition:    border-color 0.15s;
+}
+.song-json-editor:focus { border-color: var(--gold-dim); }
+
+.song-editor-actions {
+  display:     flex;
+  align-items: center;
+  gap:         1rem;
+  margin-top:  0.6rem;
+}
+
+.song-import-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size:   0.7rem;
+  transition:  opacity 0.3s;
+}
+.song-import-status.ok  { color: var(--green); }
+.song-import-status.err { color: var(--red); }
+
+/* Lyric label below sargam inside note chip (added by songEngine) */
+.note-chip .lyric-line {
+  font-family:  'Crimson Pro', Georgia, serif;
+  font-size:    0.62rem;
+  color:        var(--saffron);
+  font-style:   italic;
+  line-height:  1;
+  margin-top:   1px;
+  max-width:    62px;
+  overflow:     hidden;
+  text-overflow: ellipsis;
+  white-space:  nowrap;
+  text-align:   center;
+}
+
+/* Make note chips slightly taller when lyrics are present */
+#note-row:has(.lyric-line) .note-chip {
+  height: 72px;
+}
+
+@media (max-width: 600px) {
+  .song-card-title { font-size: 0.8rem; }
+  .note-chip .lyric-line { font-size: 0.56rem; max-width: 50px; }
+}

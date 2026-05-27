@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║              RAGA ALANKAR TRAINER — index.html           ║
+  ║                                                          ║
+  ║  Purpose: App shell. Contains only the HTML structure    ║
+  ║  (DOM skeleton). All styling is in style.css.            ║
+  ║  All logic is in the four engine JS files.               ║
+  ║                                                          ║
+  ║  Load order matters — JS files must load in this order:  ║
+  ║    1. scaleEngine.js   (generates scale frequencies)     ║
+  ║    2. tunerEngine.js   (mic + pitch detection)           ║
+  ║    3. alankarEngine.js (patterns + rendering)            ║
+  ║    4. comparisonEngine.js (scoring + advancement)        ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raga Alankar Trainer</title>
+
+  <!-- Google Fonts: Cinzel (headings), Crimson Pro (body), JetBrains Mono (numbers) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+  <!-- All visual styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── APP HEADER ─────────────────────────────────────── -->
+  <header>
+    <div class="title-om">ॐ</div>
+    <h1>Raga Alankar</h1>
+    <div class="subtitle">Vocal Practice Trainer</div>
+  </header>
+
+  <!-- ── SCALE ENGINE PANEL ────────────────────────────── -->
+  <!-- Tonic note buttons + octave selector                 -->
+  <div class="panel">
+    <div class="panel-title">▸ Tonic / Shadja (Sa)</div>
+
+    <!-- Tonic note buttons rendered by scaleEngine.js -->
+    <div class="tonic-grid" id="tonic-grid"></div>
+
+    <!-- Octave picker -->
+    <div class="controls-row">
+      <span class="ctrl-label">Octave</span>
+      <div class="seg-control" id="octave-seg">
+        <button class="seg-btn" data-oct="2">2</button>
+        <button class="seg-btn active" data-oct="3">3</button>
+        <button class="seg-btn" data-oct="4">4</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TUNER ENGINE PANEL ────────────────────────────── -->
+  <!-- Mic button, live frequency, detected note, cents bar -->
+  <div class="panel">
+    <div class="panel-title">▸ Tuner</div>
+    <div class="tuner-row">
+      <button id="mic-btn">⬤ Start Mic</button>
+      <div class="freq-display" id="freq-display">— Hz</div>
+      <div class="note-display" id="note-name-display">—</div>
+
+      <!-- Cents deviation needle: center = in tune -->
+      <div class="cents-bar-wrap">
+        <div class="cents-bar-track">
+          <div class="cents-bar-center"></div>
+          <div class="cents-bar-fill" id="cents-needle"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VISUAL DISPLAYS ─────────────────────────────────── -->
+
+    <!-- Waveform oscilloscope: raw mic signal -->
+    <div class="viz-label">Waveform</div>
+    <canvas id="waveform-canvas" class="viz-canvas" height="64"></canvas>
+
+    <!-- Pitch deviation strip: scrolling history of cents vs target -->
+    <div class="viz-label-row">
+      <span class="viz-label">Pitch vs Target</span>
+      <span class="viz-legend">
+        <span class="leg-dot" style="background:#4a9"></span> in tune (&lt;12¢)
+        <span class="leg-dot" style="background:#e07b39"></span> close (12–35¢)
+        <span class="leg-dot" style="background:#c44"></span> off (&gt;35¢)
+        <span class="leg-dot" style="background:#555"></span> no target
+      </span>
+    </div>
+    <canvas id="deviation-canvas" class="viz-canvas" height="96"></canvas>
+    <div class="viz-cents-axis">
+      <span>−100¢</span><span>−50¢</span><span>0¢</span><span>+50¢</span><span>+100¢</span>
+    </div>
+  </div>
+
+  <!-- ── ALANKAR ENGINE PANEL ──────────────────────────── -->
+  <!-- Difficulty / mode selectors, pattern controls, note display -->
+  <div class="panel">
+    <div class="panel-title">▸ Alankar</div>
+
+    <!-- Difficulty + mode toggles -->
+    <div class="controls-row" style="margin-bottom:1rem">
+      <span class="ctrl-label">Level</span>
+      <div class="seg-control" id="diff-seg">
+        <button class="seg-btn active" data-diff="beginner">Beginner</button>
+        <button class="seg-btn" data-diff="intermediate">Intermediate</button>
+      </div>
+      <span class="ctrl-label" style="margin-left:1rem">Mode</span>
+      <div class="seg-control" id="mode-seg">
+        <button class="seg-btn active" data-mode="flow">Flow</button>
+        <button class="seg-btn" data-mode="random">Random</button>
+      </div>
+    </div>
+
+    <!-- Pattern action buttons -->
+    <div class="alankar-controls">
+      <button class="btn-primary" id="gen-btn">Generate</button>
+      <button class="btn-ghost"   id="next-btn"   disabled>Next</button>
+      <button class="btn-ghost"   id="repeat-btn" disabled>Repeat</button>
+    </div>
+
+    <!-- Active pattern name + note count -->
+    <div id="pattern-info"></div>
+
+    <!-- Note chips rendered dynamically by alankarEngine.js -->
+    <div id="note-row">
+      <span style="color:var(--text-muted);font-style:italic;font-size:0.85rem">
+        Press Generate to begin…
+      </span>
+    </div>
+
+    <!-- Stability progress bar (filled by comparisonEngine.js) -->
+    <div id="stability-bar"><div id="stability-fill"></div></div>
+
+    <!-- Live status text from comparisonEngine.js -->
+    <div id="status-line"></div>
+  </div>
+
+  <!-- ── SCORE PANEL ───────────────────────────────────── -->
+  <!-- Hidden until alankar completes; shown by comparisonEngine.js -->
+  <div class="panel" id="score-panel">
+    <div class="panel-title">▸ Result</div>
+    <div class="score-number" id="score-number">—</div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="score-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="score-grade" id="score-grade">—</div>
+  </div>
+
+  <!-- Decorative footer divider -->
+  <div class="divider">✦ ✦ ✦</div>
+
+</div>
+
+<!-- ── JS ENGINE FILES (order is critical) ─────────────── -->
+<script src="scaleEngine.js"></script>
+<script src="tunerEngine.js"></script>
+<script src="alankarEngine.js"></script>
+<script src="comparisonEngine.js"></script>
+<script src="daaEngine.js"></script>
+<script src="songEngine.js"></script>
+
+</body>
+</html>
